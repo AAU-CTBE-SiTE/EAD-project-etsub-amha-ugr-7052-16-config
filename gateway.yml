@@ -1,0 +1,32 @@
+server:
+  port: 8080
+spring:
+  reactor:
+    context-propagation: auto
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origins: ${FRONTEND_ORIGIN:http://localhost:3000}
+                allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+                allowed-headers: "*"
+          routes:
+            - id: auth-user-service
+              uri: lb://auth-user-service
+              predicates:
+                - Path=/api/auth/**,/api/users/**
+            - id: project-service
+              uri: lb://project-service
+              predicates:
+                - Path=/api/projects/**
+            - id: design-resource-service
+              uri: lb://design-resource-service
+              predicates:
+                - Path=/api/moodboards/**,/api/palettes/**,/api/assets/**
+            - id: ai-service
+              uri: lb://ai-service
+              predicates:
+                - Path=/api/ai/**
